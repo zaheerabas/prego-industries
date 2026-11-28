@@ -37,6 +37,25 @@ function prego_product_moq( $product = null ) {
 	return $product ? (string) $product->get_meta( '_prego_moq' ) : '';
 }
 
+/* Loop card media: main photo, second photo on hover, photo count. */
+remove_action( 'woocommerce_before_shop_loop_item_title', 'woocommerce_template_loop_product_thumbnail', 10 );
+add_action( 'woocommerce_before_shop_loop_item_title', function () {
+	global $product;
+	$gallery = $product->get_gallery_image_ids();
+	$count   = ( $product->get_image_id() ? 1 : 0 ) + count( $gallery );
+	echo '<span class="pg-card__media">';
+	echo woocommerce_get_product_thumbnail(); // phpcs:ignore WordPress.Security.EscapeOutput -- core image markup.
+	if ( $gallery ) {
+		echo wp_get_attachment_image( $gallery[0], 'woocommerce_thumbnail', false, array( 'class' => 'pg-card__alt', 'alt' => '', 'loading' => 'lazy', 'aria-hidden' => 'true' ) );
+	}
+	if ( $count > 1 ) {
+		/* translators: %d: number of product photos. */
+		$label = sprintf( _n( '%d photo', '%d photos', $count, 'prego' ), $count );
+		printf( '<span class="pg-card__count" title="%1$s"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M9 4 7.5 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.5L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg><span class="screen-reader-text">%1$s</span><span aria-hidden="true">%2$d</span></span>', esc_attr( $label ), (int) $count );
+	}
+	echo '</span>';
+}, 10 );
+
 /* Loop card: title, "Category • Subcategory", SKU / MOQ, Chat + Get Inquiry. */
 add_action( 'woocommerce_after_shop_loop_item_title', function () {
 	global $product;
