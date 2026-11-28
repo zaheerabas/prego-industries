@@ -1383,7 +1383,7 @@ li.product:hover .pg-card__arrow,li.product:focus-within .pg-card__arrow{opacity
 }
 
 
-/* ============ Product cards v7: motion and the Alibaba badge ============ */
+/* ============ Product cards v7: motion ============ */
 /* Entrance: cards below the fold rise in as they scroll into view (main.js adds .pg-rise, then .is-in). */
 .woocommerce ul.products li.product{transition:transform 220ms cubic-bezier(.2,.7,.2,1),box-shadow 220ms ease,border-color 220ms ease,opacity 500ms cubic-bezier(.2,.7,.2,1)}
 .woocommerce ul.products li.product.pg-rise:not(.is-in){opacity:0;transform:translateY(18px)}
@@ -1408,12 +1408,18 @@ li.product:hover .pg-card__arrow,li.product:focus-within .pg-card__arrow{opacity
 li.product:hover .pg-card__arrow,li.product:focus-within .pg-card__arrow{transform:none}
 .pg-card__arrow:active{transform:scale(.9)}
 @media (hover:none){.pg-card__arrow{transform:none}}
-/* "On Alibaba" badge (links to the product on Alibaba.com) */
-.pg-card__ali{position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid #ffd2b3;border-radius:999px;background:#fff;color:#c2410c;font-size:.7rem;font-weight:700;line-height:1;text-decoration:none;pointer-events:auto;box-shadow:0 4px 10px -8px rgba(194,65,12,.6);transition:background 160ms ease,color 160ms ease,border-color 160ms ease}
-.pg-card__ali-dot{width:6px;height:6px;border-radius:50%;background:#ff6a00}
-.pg-card__ali:hover{background:#c2410c;border-color:#c2410c;color:#fff}
-.pg-card__ali:hover .pg-card__ali-dot{background:#fff}
-.pg-card__ali:focus-visible{outline:2px solid #c2410c;outline-offset:2px}
-li.product:hover .pg-card__ali-dot{animation:pg-ali-pulse 1.6s ease-out infinite}
-@keyframes pg-ali-pulse{0%{box-shadow:0 0 0 0 rgba(255,106,0,.55)}70%{box-shadow:0 0 0 6px rgba(255,106,0,0)}100%{box-shadow:0 0 0 0 rgba(255,106,0,0)}}
-@media (max-width:768px){.pg-card__ali{top:5px;right:5px;padding:3px 7px;font-size:.64rem}}
+
+
+/* ============ "View on Alibaba" button (product cards and product page) ============ */
+.pg-btn--ali{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#fff5ee;border:1px solid #ffd2b3;color:#b3400b;font-weight:600;text-decoration:none}
+.pg-btn--ali:hover{background:#c2410c;border-color:#c2410c;color:#fff}
+.pg-btn--ali:focus-visible{outline:2px solid #c2410c;outline-offset:2px}
+.pg-btn--ali .pg-ali-ext{flex:none;transition:transform 180ms ease}
+.pg-btn--ali:hover .pg-ali-ext{transform:translate(2px,-2px)}
+.pg-card__actions .pg-btn--ali{grid-column:1 / -1;min-height:36px;font-size:.82rem}
+.pg-pdp-card .pg-btn--ali{grid-column:1 / -1;min-height:46px;border-radius:6px}
+@media (max-width:768px){
+.pg-card__actions .pg-btn--ali{min-height:34px;font-size:.76rem}
+[data-pg-view="list"] .pg-shop .pg-card__actions{flex-wrap:wrap}
+[data-pg-view="list"] .pg-shop .pg-card__actions .pg-btn--ali{flex:1 1 100%}
+}
