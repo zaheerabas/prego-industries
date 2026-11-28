@@ -465,3 +465,21 @@ a.addEventListener('keydown',function(e){if(e.key===' '){e.preventDefault();a.cl
 		swiped = null;
 	}, true);
 })();
+
+/* Product cards below the fold rise into view as the visitor scrolls */
+(function () {
+	var cards = [].slice.call(document.querySelectorAll('ul.products li.product'));
+	if (!cards.length || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+	var fold = window.innerHeight * 0.92;
+	var later = cards.filter(function (li) { return li.getBoundingClientRect().top > fold; });
+	var io = new IntersectionObserver(function (entries) {
+		entries.filter(function (e) { return e.isIntersecting; }).forEach(function (e, i) {
+			var li = e.target, delay = Math.min(i, 5) * 70;
+			io.unobserve(li);
+			li.style.transitionDelay = delay + 'ms';
+			li.classList.add('is-in');
+			setTimeout(function () { li.style.transitionDelay = ''; }, delay + 600);
+		});
+	}, { rootMargin: '0px 0px -6% 0px', threshold: 0.1 });
+	later.forEach(function (li) { li.classList.add('pg-rise'); io.observe(li); });
+})();
