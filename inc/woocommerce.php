@@ -58,31 +58,30 @@ add_action( 'woocommerce_before_shop_loop_item_title', function () {
 	echo '</span>';
 }, 10 );
 
-/* Photo overlay, outside the product link so its controls never open the product:
-   previous/next arrows (when the product has a gallery) and an "On Alibaba" link. */
+/* Photo arrows: outside the product link so they never open the product. */
 add_action( 'woocommerce_after_shop_loop_item', function () {
 	global $product;
-	$has_gallery = (bool) $product->get_gallery_image_ids();
-	$alibaba     = (string) $product->get_meta( '_alibaba_url' );
-	if ( ! $has_gallery && ! $alibaba ) { return; }
-	echo '<div class="pg-card__nav">';
-	if ( $has_gallery ) {
-		$chev = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="%s" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-		printf(
-			'<button type="button" class="pg-card__arrow" data-pg-step="-1" aria-label="%1$s">%3$s</button><button type="button" class="pg-card__arrow" data-pg-step="1" aria-label="%2$s">%4$s</button>',
-			esc_attr__( 'Previous photo', 'prego' ),
-			esc_attr__( 'Next photo', 'prego' ),
-			sprintf( $chev, 'm15 18-6-6 6-6' ), // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG.
-			sprintf( $chev, 'm9 18 6-6-6-6' ) // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG.
-		);
-	}
-	if ( $alibaba ) {
-		/* translators: %s: product name. */
-		$label = sprintf( __( 'View %s on Alibaba.com', 'prego' ), $product->get_name() );
-		printf( '<a class="pg-card__ali" href="%1$s" target="_blank" rel="noopener nofollow" aria-label="%2$s" title="%3$s"><span class="pg-card__ali-dot" aria-hidden="true"></span>%4$s</a>', esc_url( $alibaba ), esc_attr( $label ), esc_attr__( 'Also available on Alibaba.com', 'prego' ), esc_html__( 'On Alibaba', 'prego' ) );
-	}
-	echo '</div>';
+	if ( ! $product->get_gallery_image_ids() ) { return; }
+	$chev = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="%s" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+	printf(
+		'<div class="pg-card__nav"><button type="button" class="pg-card__arrow" data-pg-step="-1" aria-label="%1$s">%3$s</button><button type="button" class="pg-card__arrow" data-pg-step="1" aria-label="%2$s">%4$s</button></div>',
+		esc_attr__( 'Previous photo', 'prego' ),
+		esc_attr__( 'Next photo', 'prego' ),
+		sprintf( $chev, 'm15 18-6-6 6-6' ), // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG.
+		sprintf( $chev, 'm9 18 6-6-6-6' ) // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG.
+	);
 }, 6 );
+
+/** "View on Alibaba" button linking to the same product on Alibaba.com; empty when there is no listing. */
+function prego_alibaba_button( $product, $extra_class = '' ) {
+	$url = $product ? (string) $product->get_meta( '_alibaba_url' ) : '';
+	if ( ! $url ) { return ''; }
+	$icon = '<svg class="pg-ali-ext" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+	/* translators: %s: product name. */
+	$label = sprintf( __( 'View %s on Alibaba.com (opens in a new tab)', 'prego' ), $product->get_name() );
+	return sprintf( '<a class="pg-btn pg-btn--ali %1$s" href="%2$s" target="_blank" rel="noopener nofollow" aria-label="%3$s">%4$s%5$s</a>', esc_attr( $extra_class ), esc_url( $url ), esc_attr( $label ), esc_html__( 'View on Alibaba', 'prego' ), $icon );
+}
+
 
 add_action( 'woocommerce_after_shop_loop_item', function () {
 	global $product;
@@ -91,6 +90,7 @@ add_action( 'woocommerce_after_shop_loop_item', function () {
 	echo '<div class="pg-card__actions">';
 	printf( '<a class="pg-btn pg-btn--sm pg-btn--pill" href="%s" target="_blank" rel="noopener" aria-label="%s">%s<span>%s</span></a>', esc_url( prego_wa_link( 'Hi Prego Industries, I am interested in: ' . $label . ' – ' . get_permalink() ) ), esc_attr__( 'Chat now on WhatsApp', 'prego' ), prego_icon( 'wa' ), esc_html__( 'Chat now', 'prego' ) );
 	printf( '<button type="button" class="pg-btn pg-btn--sm pg-btn--primary" data-pg-quote-open data-product="%s">%s</button>', esc_attr( $label ), esc_html__( 'Inquiry', 'prego' ) );
+	echo prego_alibaba_button( $product, 'pg-btn--sm' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the helper.
 	echo '</div>';
 }, 10 );
 
@@ -178,6 +178,7 @@ add_action( 'woocommerce_after_single_product_summary', function () {
 			<p class="pg-pdp-card__txt"><?php esc_html_e( 'Shipping cost and delivery date are confirmed in your quote. Express door-to-door, FOB or EXW.', 'prego' ); ?></p>
 			<button type="button" class="pg-btn pg-btn--primary pg-btn--block pg-btn--lg" data-pg-quote-open data-product="<?php echo esc_attr( $label ); ?>"><?php esc_html_e( 'Send inquiry', 'prego' ); ?></button>
 			<a class="pg-btn pg-btn--pill pg-btn--block pg-btn--lg" href="<?php echo esc_url( $wa ); ?>" target="_blank" rel="noopener"><?php echo prego_icon( 'wa' ); ?> <?php esc_html_e( 'Chat now', 'prego' ); ?></a>
+			<?php echo prego_alibaba_button( $product, 'pg-btn--block pg-btn--lg' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the helper. ?>
 			<ul class="pg-pdp-card__list">
 				<li><span><strong><?php esc_html_e( 'Sample before bulk', 'prego' ); ?></strong><?php esc_html_e( 'Approve fit, fabric and print first', 'prego' ); ?></span></li>
 				<li><span><strong><?php esc_html_e( 'Quality inspection', 'prego' ); ?></strong><?php esc_html_e( 'Every order checked before packing', 'prego' ); ?></span></li>
