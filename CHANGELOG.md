@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.9.1
+- Product cards: second photo on hover, photo-count badge, titles aligned to two lines, softer hover shadow, keyboard focus outline on card buttons.
+- List view keeps the photo column with the new card media.
+
 ## 3.9.0
 - Updates from GitHub: the theme checks this repository's releases and shows "Update available" in WordPress like any WordPress.org theme (inc/updater.php).
 - Release workflow builds `prego.zip` for every published release.
