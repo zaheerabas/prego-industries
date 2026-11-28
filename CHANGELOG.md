@@ -7,6 +7,7 @@
 - Motion: cards rise into view on scroll, lift with a deeper shadow and slow photo zoom on hover; buttons, arrows and titles animate. Turned off for visitors who prefer reduced motion.
 - Photo badge shows the position (for example 2/6); titles aligned to two lines; keyboard focus outline on card buttons.
 - List view keeps the photo column with the new card media.
+- Product photos: a plain light grey or off-white photo background is turned white, so photos no longer sit in a grey box on the white branded canvas. Main photos are rebuilt from the originals; gallery photos remember their Alibaba source and older ones can be rebuilt with the importer's redo mode.
 
 ## 3.9.0
 - Updates from GitHub: the theme checks this repository's releases and shows "Update available" in WordPress like any WordPress.org theme (inc/updater.php).
