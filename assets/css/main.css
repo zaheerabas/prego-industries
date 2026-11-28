@@ -1332,3 +1332,27 @@ a{text-underline-offset:.2em}
 .woocommerce div.product div.images .flex-control-thumbs li img{opacity:1;border:1px solid #e3e7ee;border-radius:6px;cursor:pointer;transition:border-color 150ms}
 .woocommerce div.product div.images .flex-control-thumbs li img:hover{border-color:#9aa6ba}
 .woocommerce div.product div.images .flex-control-thumbs li img.flex-active{border:2px solid #0b2a5c}
+
+
+/* ============ Product cards v5: hover photo, photo count, aligned rows ============ */
+.pg-card__media{position:relative;display:block;overflow:hidden;background:#fff}
+.woocommerce ul.products li.product .pg-card__media img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.woocommerce ul.products li.product .pg-card__media .pg-card__alt{position:absolute;inset:0;height:100%;opacity:0;transition:opacity 250ms ease}
+@media (hover:hover){.woocommerce ul.products li.product a:hover .pg-card__alt,.woocommerce ul.products li.product a:focus-visible .pg-card__alt{opacity:1}}
+.pg-card__count{position:absolute;right:8px;bottom:8px;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:rgba(11,42,92,.86);color:#fff;font-size:.74rem;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;pointer-events:none}
+.pg-shop ul.products li.product .woocommerce-loop-product__title{min-height:calc(2.7em + 12px)}
+.pg-shop ul.products li.product .pg-card__price{font-size:.78rem}
+.pg-shop ul.products li.product{transition:border-color 150ms,box-shadow 150ms}
+.pg-shop ul.products li.product:hover{box-shadow:0 10px 24px -18px rgba(11,42,92,.55)}
+.pg-card__actions .pg-btn:focus-visible{outline:2px solid #0b2a5c;outline-offset:2px}
+
+/* List view: media column */
+[data-pg-view="list"] .pg-shop ul.products li.product a.woocommerce-LoopProduct-link>.pg-card__media{grid-column:1;grid-row:1 / -1;align-self:start;width:200px;border-radius:6px}
+[data-pg-view="list"] .pg-shop ul.products li.product a.woocommerce-LoopProduct-link .pg-card__media img{width:100%;height:auto}
+[data-pg-view="list"] .pg-shop ul.products li.product .woocommerce-loop-product__title{min-height:0}
+@media (max-width:768px){
+.pg-shop ul.products li.product .woocommerce-loop-product__title{min-height:calc(2.7em + 8px)}
+.pg-card__count{right:6px;bottom:6px;padding:2px 6px;font-size:.7rem}
+[data-pg-view="list"] .pg-shop ul.products li.product a.woocommerce-LoopProduct-link>.pg-card__media{width:104px}
+[data-pg-view="1"] .pg-shop ul.products li.product .woocommerce-loop-product__title{min-height:0}
+}
