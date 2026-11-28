@@ -58,25 +58,32 @@ add_action( 'woocommerce_before_shop_loop_item_title', function () {
 	echo '</span>';
 }, 10 );
 
-/* Photo arrows: outside the product link so they never open the product. */
+/* Photo overlay, outside the product link so its controls never open the product:
+   previous/next arrows (when the product has a gallery) and an "On Alibaba" link. */
 add_action( 'woocommerce_after_shop_loop_item', function () {
 	global $product;
-	if ( ! $product->get_gallery_image_ids() ) { return; }
-	$chev = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="%s" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-	printf(
-		'<div class="pg-card__nav"><button type="button" class="pg-card__arrow" data-pg-step="-1" aria-label="%1$s">%3$s</button><button type="button" class="pg-card__arrow" data-pg-step="1" aria-label="%2$s">%4$s</button></div>',
-		esc_attr__( 'Previous photo', 'prego' ),
-		esc_attr__( 'Next photo', 'prego' ),
-		sprintf( $chev, 'm15 18-6-6 6-6' ), // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG.
-		sprintf( $chev, 'm9 18 6-6-6-6' ) // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG.
-	);
+	$has_gallery = (bool) $product->get_gallery_image_ids();
+	$alibaba     = (string) $product->get_meta( '_alibaba_url' );
+	if ( ! $has_gallery && ! $alibaba ) { return; }
+	echo '<div class="pg-card__nav">';
+	if ( $has_gallery ) {
+		$chev = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="%s" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+		printf(
+			'<button type="button" class="pg-card__arrow" data-pg-step="-1" aria-label="%1$s">%3$s</button><button type="button" class="pg-card__arrow" data-pg-step="1" aria-label="%2$s">%4$s</button>',
+			esc_attr__( 'Previous photo', 'prego' ),
+			esc_attr__( 'Next photo', 'prego' ),
+			sprintf( $chev, 'm15 18-6-6 6-6' ), // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG.
+			sprintf( $chev, 'm9 18 6-6-6-6' ) // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG.
+		);
+	}
+	if ( $alibaba ) {
+		/* translators: %s: product name. */
+		$label = sprintf( __( 'View %s on Alibaba.com', 'prego' ), $product->get_name() );
+		printf( '<a class="pg-card__ali" href="%1$s" target="_blank" rel="noopener nofollow" aria-label="%2$s" title="%3$s"><span class="pg-card__ali-dot" aria-hidden="true"></span>%4$s</a>', esc_url( $alibaba ), esc_attr( $label ), esc_attr__( 'Also available on Alibaba.com', 'prego' ), esc_html__( 'On Alibaba', 'prego' ) );
+	}
+	echo '</div>';
 }, 6 );
 
-/* Loop card: photo, title, minimum order, Chat + Inquiry. */
-add_action( 'woocommerce_after_shop_loop_item_title', function () {
-	$moq = prego_product_moq();
-	echo '<span class="pg-card__moq">' . esc_html__( 'Min. order', 'prego' ) . ': <strong>' . esc_html( $moq ? $moq : __( 'on request', 'prego' ) ) . '</strong></span>';
-}, 15 );
 add_action( 'woocommerce_after_shop_loop_item', function () {
 	global $product;
 	if ( ! prego_opt( 'rfq_mode' ) ) { return; }
