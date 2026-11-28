@@ -1425,3 +1425,27 @@ li.product:hover .pg-card__arrow,li.product:focus-within .pg-card__arrow{transfo
 [data-pg-view="list"] .pg-shop .pg-card__actions{flex-wrap:wrap}
 [data-pg-view="list"] .pg-shop .pg-card__actions .pg-btn--ali{flex:1 1 100%}
 }
+
+
+/* ============ Product page: Alibaba-style layout ============ */
+/* Thumbnails in a vertical strip beside the main photo */
+@media (min-width:1101px){
+.woocommerce div.product div.images.woocommerce-product-gallery{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:start}
+.woocommerce div.product div.images .flex-viewport,.woocommerce div.product div.images .woocommerce-product-gallery__wrapper{grid-column:2;grid-row:1;min-width:0}
+.woocommerce div.product div.images .flex-control-thumbs{grid-column:1;grid-row:1;display:flex!important;flex-direction:column;gap:8px;max-height:560px;margin:0!important;overflow-y:auto;scrollbar-width:thin}
+.woocommerce div.product div.images .flex-control-thumbs li{flex:none;width:64px!important}
+}
+/* Keep three columns (photos | details | action card) on medium screens */
+@media (min-width:1101px) and (max-width:1280px){
+.woocommerce div.product{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 256px;gap:16px}
+.pg-pdp-price{grid-template-columns:1fr;gap:10px}
+.pg-pdp-aside{grid-column:3;grid-row:1 / span 2;position:sticky;top:150px}
+.pg-pdp-card{grid-template-columns:1fr}
+}
+/* Stacked layout: compact action card with the buttons side by side */
+@media (min-width:769px) and (max-width:1100px){
+.pg-pdp-card{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pg-pdp-card .pg-btn--ali{grid-column:auto}
+.pg-pdp-card__list{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
