@@ -1375,15 +1375,45 @@ li.product:hover .pg-card__arrow,li.product:focus-within .pg-card__arrow{opacity
 [data-pg-view="list"] .pg-shop .pg-card__arrow{width:24px;height:24px}
 }
 
-/* ============ Product cards v6: simple — photo, title, minimum order, two buttons ============ */
-.woocommerce ul.products li.product .pg-card__moq{display:block;align-self:auto;margin:6px 14px 0;padding:0;background:none;clip-path:none;color:#5b6475;font-size:.82rem;line-height:1.4}
-.woocommerce ul.products li.product .pg-card__moq::before{display:none}
-.woocommerce ul.products li.product .pg-card__moq strong{display:inline;color:#0b2a5c;font-weight:600}
+/* ============ Product cards v6: simple — photo, title, two buttons ============ */
 .pg-shop ul.products li.product .woocommerce-loop-product__title{padding-top:14px!important}
 .pg-shop .pg-card__actions{padding-top:14px}
-[data-pg-view="list"] .pg-shop ul.products li.product .pg-card__moq{margin:8px 0 0}
 @media (max-width:768px){
-.woocommerce ul.products li.product .pg-card__moq{margin:4px 6px 0;font-size:.76rem}
 .pg-shop ul.products li.product .woocommerce-loop-product__title{padding-top:8px!important}
-[data-pg-view="1"] .pg-shop ul.products li.product .pg-card__moq{margin:6px 14px 0;font-size:.85rem}
 }
+
+
+/* ============ Product cards v7: motion and the Alibaba badge ============ */
+/* Entrance: cards below the fold rise in as they scroll into view (main.js adds .pg-rise, then .is-in). */
+.woocommerce ul.products li.product{transition:transform 220ms cubic-bezier(.2,.7,.2,1),box-shadow 220ms ease,border-color 220ms ease,opacity 500ms cubic-bezier(.2,.7,.2,1)}
+.woocommerce ul.products li.product.pg-rise:not(.is-in){opacity:0;transform:translateY(18px)}
+/* Hover: lift, deeper shadow, slow photo zoom, title colour */
+.woocommerce ul.products li.product .pg-card__media img{transition:transform 600ms cubic-bezier(.2,.7,.2,1),opacity 200ms ease}
+.woocommerce ul.products li.product .woocommerce-loop-product__title{transition:color 160ms ease}
+@media (hover:hover){
+.pg-shop ul.products li.product:hover,.woocommerce ul.products li.product:hover{transform:translateY(-4px);box-shadow:0 18px 34px -22px rgba(11,42,92,.55);border-color:#c9d1de}
+.woocommerce ul.products li.product:hover .pg-card__media img{transform:scale(1.05)}
+}
+/* Buttons */
+.pg-card__actions .pg-btn{transition:background-color 180ms ease,color 180ms ease,border-color 180ms ease,transform 180ms ease,box-shadow 180ms ease}
+@media (hover:hover){
+.pg-card__actions .pg-btn:hover{transform:translateY(-1px)}
+.pg-card__actions .pg-btn--primary:hover{box-shadow:0 8px 16px -10px rgba(215,20,28,.75)}
+.pg-card__actions .pg-btn--pill:hover{background:#25a855;border-color:#25a855;color:#fff}
+.pg-card__actions .pg-btn--pill:hover .pg-icon{color:#fff}
+}
+.pg-card__actions .pg-btn:active{transform:scale(.97)}
+/* Photo arrows pop in */
+.pg-card__arrow{transform:scale(.8);transition:opacity 180ms ease,transform 200ms cubic-bezier(.2,.7,.2,1),background 150ms ease,color 150ms ease}
+li.product:hover .pg-card__arrow,li.product:focus-within .pg-card__arrow{transform:none}
+.pg-card__arrow:active{transform:scale(.9)}
+@media (hover:none){.pg-card__arrow{transform:none}}
+/* "On Alibaba" badge (links to the product on Alibaba.com) */
+.pg-card__ali{position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid #ffd2b3;border-radius:999px;background:#fff;color:#c2410c;font-size:.7rem;font-weight:700;line-height:1;text-decoration:none;pointer-events:auto;box-shadow:0 4px 10px -8px rgba(194,65,12,.6);transition:background 160ms ease,color 160ms ease,border-color 160ms ease}
+.pg-card__ali-dot{width:6px;height:6px;border-radius:50%;background:#ff6a00}
+.pg-card__ali:hover{background:#c2410c;border-color:#c2410c;color:#fff}
+.pg-card__ali:hover .pg-card__ali-dot{background:#fff}
+.pg-card__ali:focus-visible{outline:2px solid #c2410c;outline-offset:2px}
+li.product:hover .pg-card__ali-dot{animation:pg-ali-pulse 1.6s ease-out infinite}
+@keyframes pg-ali-pulse{0%{box-shadow:0 0 0 0 rgba(255,106,0,.55)}70%{box-shadow:0 0 0 6px rgba(255,106,0,0)}100%{box-shadow:0 0 0 0 rgba(255,106,0,0)}}
+@media (max-width:768px){.pg-card__ali{top:5px;right:5px;padding:3px 7px;font-size:.64rem}}
