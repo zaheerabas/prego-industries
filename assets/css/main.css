@@ -1374,3 +1374,16 @@ li.product:hover .pg-card__arrow,li.product:focus-within .pg-card__arrow{opacity
 [data-pg-view="list"] .pg-shop .pg-card__nav{top:10px;left:10px;right:auto;width:104px;padding:0 2px}
 [data-pg-view="list"] .pg-shop .pg-card__arrow{width:24px;height:24px}
 }
+
+/* ============ Product cards v6: simple — photo, title, minimum order, two buttons ============ */
+.woocommerce ul.products li.product .pg-card__moq{display:block;align-self:auto;margin:6px 14px 0;padding:0;background:none;clip-path:none;color:#5b6475;font-size:.82rem;line-height:1.4}
+.woocommerce ul.products li.product .pg-card__moq::before{display:none}
+.woocommerce ul.products li.product .pg-card__moq strong{display:inline;color:#0b2a5c;font-weight:600}
+.pg-shop ul.products li.product .woocommerce-loop-product__title{padding-top:14px!important}
+.pg-shop .pg-card__actions{padding-top:14px}
+[data-pg-view="list"] .pg-shop ul.products li.product .pg-card__moq{margin:8px 0 0}
+@media (max-width:768px){
+.woocommerce ul.products li.product .pg-card__moq{margin:4px 6px 0;font-size:.76rem}
+.pg-shop ul.products li.product .woocommerce-loop-product__title{padding-top:8px!important}
+[data-pg-view="1"] .pg-shop ul.products li.product .pg-card__moq{margin:6px 14px 0;font-size:.85rem}
+}
