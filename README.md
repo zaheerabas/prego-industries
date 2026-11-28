@@ -38,9 +38,24 @@ See [CHANGELOG.md](CHANGELOG.md) for recent changes.
 
 ## Install
 
-1. Download the theme zip (or zip this repo's theme folder).
-2. WordPress → Appearance → Themes → **Add New** → **Upload Theme**.
-3. Activate, then install WooCommerce, Elementor and Yoast SEO.
+1. Download **`prego.zip`** from the [latest release](https://github.com/zaheerabas/prego-industries/releases/latest) (not GitHub's green "Code → Download ZIP" button, whose folder name breaks updates).
+2. WordPress → Appearance → Themes → **Add New** → **Upload Theme** → choose `prego.zip` → **Install Now** → **Activate**.
+3. Install the recommended plugins: WooCommerce, Elementor and Yoast SEO.
+4. Tools → **Prego Setup** → **Run setup** creates the pages, menus and catalog settings.
+
+## Updates
+
+The theme updates itself from this repository's GitHub releases, the same way WordPress.org themes do:
+
+- WordPress checks GitHub every few hours (or immediately via Dashboard → Updates → **Check again**).
+- When a newer release exists, **Update available** appears under Dashboard → Updates and Appearance → Themes. Click **Update now**, or turn on **Enable auto-updates** for the theme.
+- No account, licence key or plugin is needed.
+
+## Releasing a new version (maintainer)
+
+1. Raise `Version:` in `style.css` (for example `3.9.1`) and add a CHANGELOG entry.
+2. On GitHub: **Releases → Draft a new release** → tag `v3.9.1` (must match `style.css`) → **Publish release**.
+3. The *Release theme zip* workflow builds `prego.zip` and attaches it to the release. Every site running the theme is offered the update.
 
 ## Status
 

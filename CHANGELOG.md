@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.9.0
+- Updates from GitHub: the theme checks this repository's releases and shows "Update available" in WordPress like any WordPress.org theme (inc/updater.php).
+- Release workflow builds `prego.zip` for every published release.
+- Theme version now comes from `style.css` only.
+
 ## 3.8.0
 - Product photo galleries: every Alibaba photo per product is added to the WooCommerce gallery in the branded template (Tools → Prego Setup → 4). Resumable; finished products are skipped.
 - Product page thumbnails shown as a clean grid with an active outline.
