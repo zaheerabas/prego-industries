@@ -421,3 +421,47 @@ a.addEventListener('keydown',function(e){if(e.key===' '){e.preventDefault();a.cl
 		b.addEventListener('click', function () { setTimeout(function () { var i = document.querySelector('#pg-search .pg-sb__input'); if (i && !document.getElementById('pg-search').hidden) i.focus(); }, 60); });
 	});
 })();
+
+/* Product cards: browse photos with the arrows or a sideways swipe */
+(function () {
+	var d = document;
+	function step(li, dir) {
+		var m = li && li.querySelector('.pg-card__media[data-pg-imgs]');
+		if (!m) return;
+		if (!m._imgs) { try { m._imgs = JSON.parse(m.getAttribute('data-pg-imgs')) || []; } catch (e) { m._imgs = []; } m._i = 0; }
+		var n = m._imgs.length;
+		if (n < 2) return;
+		m._i = (m._i + dir + n) % n;
+		var img = m.querySelector('img'), src = m._imgs[m._i];
+		img.removeAttribute('srcset'); img.removeAttribute('sizes');
+		m.classList.add('is-loading');
+		img.onload = img.onerror = function () { m.classList.remove('is-loading'); };
+		img.src = src;
+		var pos = m.querySelector('.pg-card__pos');
+		if (pos) pos.textContent = (m._i + 1) + '/' + n;
+		new Image().src = m._imgs[(m._i + dir + n) % n];
+	}
+	d.addEventListener('click', function (e) {
+		var b = e.target.closest && e.target.closest('[data-pg-step]');
+		if (!b) return;
+		e.preventDefault();
+		step(b.closest('li.product'), parseInt(b.getAttribute('data-pg-step'), 10) || 1);
+	});
+	var x0 = 0, y0 = 0, swiped = null;
+	d.addEventListener('touchstart', function (e) {
+		var m = e.target.closest && e.target.closest('.pg-card__media[data-pg-imgs]');
+		if (!m) return;
+		x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; swiped = null;
+	}, { passive: true });
+	d.addEventListener('touchend', function (e) {
+		var m = e.target.closest && e.target.closest('.pg-card__media[data-pg-imgs]');
+		if (!m) return;
+		var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+		if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = m; step(m.closest('li.product'), dx < 0 ? 1 : -1); }
+	}, { passive: true });
+	/* A swipe must not open the product. */
+	d.addEventListener('click', function (e) {
+		if (swiped && e.target.closest && e.target.closest('.pg-card__media') === swiped) { e.preventDefault(); }
+		swiped = null;
+	}, true);
+})();
