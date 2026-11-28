@@ -72,14 +72,17 @@ add_action( 'woocommerce_after_shop_loop_item', function () {
 	);
 }, 6 );
 
-/** "View on Alibaba" button linking to the same product on Alibaba.com; empty when there is no listing. */
+/** "View on Alibaba" button linking to the same product on Alibaba.com (with the logo set in the Customizer, if any); empty when there is no listing. */
 function prego_alibaba_button( $product, $extra_class = '' ) {
 	$url = $product ? (string) $product->get_meta( '_alibaba_url' ) : '';
 	if ( ! $url ) { return ''; }
 	$icon = '<svg class="pg-ali-ext" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+	$logo_id = (int) get_theme_mod( 'prego_alibaba_logo' );
+	$logo    = $logo_id ? wp_get_attachment_image( $logo_id, 'medium', false, array( 'class' => 'pg-ali-logo', 'alt' => 'Alibaba.com', 'loading' => 'lazy', 'decoding' => 'async' ) ) : '';
+	$text    = $logo ? '<span>' . esc_html__( 'View on', 'prego' ) . '</span>' . $logo : esc_html__( 'View on Alibaba', 'prego' );
 	/* translators: %s: product name. */
 	$label = sprintf( __( 'View %s on Alibaba.com (opens in a new tab)', 'prego' ), $product->get_name() );
-	return sprintf( '<a class="pg-btn pg-btn--ali %1$s" href="%2$s" target="_blank" rel="noopener nofollow" aria-label="%3$s">%4$s%5$s</a>', esc_attr( $extra_class ), esc_url( $url ), esc_attr( $label ), esc_html__( 'View on Alibaba', 'prego' ), $icon );
+	return sprintf( '<a class="pg-btn pg-btn--ali %1$s" href="%2$s" target="_blank" rel="noopener nofollow" aria-label="%3$s">%4$s%5$s</a>', esc_attr( $extra_class ), esc_url( $url ), esc_attr( $label ), $text, $icon );
 }
 
 

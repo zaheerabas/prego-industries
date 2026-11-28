@@ -34,6 +34,13 @@ add_action( 'customize_register', function ( $wp_customize ) {
 		'mime_type' => 'image',
 		'priority'  => 9,
 	) ) );
+	$wp_customize->add_setting( 'prego_alibaba_logo', array( 'default' => 0, 'sanitize_callback' => 'absint' ) );
+	$wp_customize->add_control( new WP_Customize_Media_Control( $wp_customize, 'prego_alibaba_logo', array(
+		'label'       => __( 'Alibaba.com logo for "View on Alibaba" buttons', 'prego' ),
+		'description' => __( 'Upload the official Alibaba.com logo (PNG with a transparent background). Leave empty to show the text button.', 'prego' ),
+		'section'     => 'prego_contact',
+		'mime_type'   => 'image',
+	) ) );
 	$wp_customize->add_setting( 'prego_rfq_mode', array( 'default' => 1, 'sanitize_callback' => 'absint' ) );
 	$wp_customize->add_control( 'prego_rfq_mode', array(
 		'label'       => __( 'Catalog mode: hide prices & cart, show "Request a Quote"', 'prego' ),
