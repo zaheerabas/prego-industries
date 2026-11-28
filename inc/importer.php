@@ -103,14 +103,14 @@ function prego_admin_page() {
 	<script>
 	(function(){
 		var AJ=<?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>, NONCE=<?php echo wp_json_encode( $nonce ); ?>;
-		var $=function(id){return document.getElementById(id);}, q=[], busy=0, WORKERS=2, total=0, src=null, srcOrigin='', s={done:0,photos:0,skip:0,fail:0};
+		var $=function(id){return document.getElementById(id);}, q=[], busy=0, WORKERS=2, total=0, src=null, srcOrigin='', s={done:0,photos:0,skip:0,fail:0}, mode='';
 		function log(m){var l=$('pg-g-log');l.textContent+=m+'\n';l.scrollTop=l.scrollHeight;}
 		function post(action,payload){var fd=new FormData();fd.append('action',action);fd.append('nonce',NONCE);if(payload)fd.append('payload',JSON.stringify(payload));return fetch(AJ,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();});}
 		function report(){var n=s.done+s.skip+s.fail;$('pg-g-bar').style.width=(total?100*n/total:0).toFixed(1)+'%';$('pg-g-prog').textContent=n+' / '+total+' products · '+s.photos+' photos added · '+s.skip+' skipped · '+s.fail+' failed · '+q.length+' queued';if(src){src.postMessage({type:'prego-gallery-progress',n:n,total:total,s:s,queue:q.length},srcOrigin);}}
 		function run(){
 			while(busy<WORKERS&&q.length){
 				(function(chunk){busy++;
-					post('prego_gallery_import',{items:chunk}).then(function(r){
+					post('prego_gallery_import',{items:chunk,redo:'redo'===mode?1:0}).then(function(r){
 						if(!r||!r.success){throw new Error(JSON.stringify(r&&r.data));}
 						r.data.forEach(function(x){if(typeof x.r==='number'){s.done++;s.photos+=x.r;}else if(x.r==='skip'){s.skip++;}else{s.fail++;log('✗ '+x.aid+' '+x.r);}});
 						busy--;report();run();
@@ -122,8 +122,8 @@ function prego_admin_page() {
 			if(!/^https:\/\/([a-z0-9-]+\.)*alibaba\.com$/.test(e.origin)){return;}
 			var d=e.data||{};
 			if(d.type==='prego-gallery-hello'){
-				src=e.source;srcOrigin=e.origin;
-				post('prego_gallery_todo').then(function(r){total=r.data.items.length;$('pg-g-state').innerHTML='<strong>'+total+'</strong> products need photos. Free disk space: '+r.data.free+'.';report();src.postMessage({type:'prego-gallery-todo',items:r.data.items,free:r.data.free},srcOrigin);});
+				src=e.source;srcOrigin=e.origin;mode='redo'===d.mode?'redo':'';
+				post('prego_gallery_todo',{mode:mode}).then(function(r){total=r.data.items.length;$('pg-g-state').innerHTML='<strong>'+total+'</strong> products need photos. Free disk space: '+r.data.free+'.';report();src.postMessage({type:'prego-gallery-todo',items:r.data.items,free:r.data.free},srcOrigin);});
 			}
 			if(d.type==='prego-gallery'&&d.items){q=q.concat(d.items);report();run();}
 		});
@@ -321,7 +321,8 @@ add_action( 'wp_ajax_prego_import_finish', function () {
 
 /* ---------- Product photo galleries: every Alibaba photo, branded ---------- */
 add_action( 'wp_ajax_prego_gallery_todo', function () {
-	prego_admin_guard();
+	$p = prego_admin_guard();
+	if ( isset( $p['mode'] ) && 'redo' === $p['mode'] ) { wp_send_json_success( array( 'items' => prego_gallery_redo_todo(), 'free' => '' ) ); }
 	global $wpdb;
 	$rows = $wpdb->get_results( "SELECT a.meta_value AS aid, u.meta_value AS url FROM {$wpdb->posts} p
 		INNER JOIN {$wpdb->postmeta} a ON a.post_id = p.ID AND a.meta_key = '_alibaba_id'
@@ -335,6 +336,11 @@ add_action( 'wp_ajax_prego_gallery_todo', function () {
 	wp_send_json_success( array( 'items' => $items, 'free' => $free ? size_format( $free ) : 'unknown' ) );
 } );
 
+/** Alibaba photo URLs only, without duplicates. */
+function prego_gallery_clean_urls( $urls ) {
+	return array_values( array_unique( array_filter( (array) $urls, function ( $u ) { return is_string( $u ) && preg_match( '#^https://[a-z0-9.-]*alicdn\.com/#i', $u ); } ) ) );
+}
+
 /** Adds Alibaba photos 2..n to the product gallery (photo 1 is already the main image). */
 function prego_gallery_add( $aid, $urls ) {
 	$pid = prego_find_by_alibaba_id( $aid );
@@ -342,8 +348,7 @@ function prego_gallery_add( $aid, $urls ) {
 	if ( get_post_meta( $pid, '_prego_gallery_done', true ) !== '' ) { return 'skip'; }
 	$product = wc_get_product( $pid );
 	if ( ! $product ) { return 'missing'; }
-	$urls = array_values( array_unique( array_filter( (array) $urls, function ( $u ) { return is_string( $u ) && preg_match( '#^https://[a-z0-9.-]*alicdn\.com/#i', $u ); } ) ) );
-	$urls = array_slice( $urls, 1, 12 );
+	$urls = array_slice( prego_gallery_clean_urls( $urls ), 1, 12 );
 	$ids = $product->get_gallery_image_ids();
 	$up = wp_upload_dir();
 	$ext = function_exists( 'imagewebp' ) ? 'webp' : 'jpg';
@@ -363,6 +368,7 @@ function prego_gallery_add( $aid, $urls ) {
 		wp_update_attachment_metadata( $att, wp_generate_attachment_metadata( $att, $dest ) );
 		update_post_meta( $att, '_wp_attachment_image_alt', sprintf( '%1$s – view %2$d – Prego Industries', $name, $view ) );
 		update_post_meta( $att, '_prego_branded', 1 );
+		update_post_meta( $att, '_prego_src_url', esc_url_raw( $u ) );
 		$ids[] = (int) $att;
 	}
 	if ( $urls && $failed === count( $urls ) ) { return 'download-failed'; }
@@ -380,7 +386,57 @@ add_action( 'wp_ajax_prego_gallery_import', function () {
 	$out = array();
 	foreach ( array_slice( isset( $p['items'] ) ? (array) $p['items'] : array(), 0, 3 ) as $it ) {
 		$aid = isset( $it['aid'] ) ? preg_replace( '/\D/', '', (string) $it['aid'] ) : '';
-		$out[] = array( 'aid' => $aid, 'r' => $aid ? prego_gallery_add( $aid, isset( $it['imgs'] ) ? $it['imgs'] : array() ) : 'bad' );
+		$imgs  = isset( $it['imgs'] ) ? $it['imgs'] : array();
+		$out[] = array( 'aid' => $aid, 'r' => $aid ? ( empty( $p['redo'] ) ? prego_gallery_add( $aid, $imgs ) : prego_gallery_redo( $aid, $imgs ) ) : 'bad' );
 	}
 	wp_send_json_success( $out );
 } );
+
+/* ---------- Redo: rebuild gallery photos made before the white-background clean-up ---------- */
+
+/** Products whose gallery still has photos without a remembered source URL (made before 3.9.1). */
+function prego_gallery_redo_todo() {
+	$items = array();
+	$ids   = get_posts( array( 'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => -1, 'fields' => 'ids', 'meta_key' => '_prego_gallery_done', 'orderby' => 'ID', 'order' => 'ASC' ) );
+	foreach ( $ids as $pid ) {
+		$gallery = array_filter( explode( ',', (string) get_post_meta( $pid, '_product_image_gallery', true ) ) );
+		foreach ( $gallery as $att ) {
+			if ( ! get_post_meta( (int) $att, '_prego_src_url', true ) ) {
+				$items[] = array( 'aid' => get_post_meta( $pid, '_alibaba_id', true ), 'u' => get_post_meta( $pid, '_alibaba_url', true ) );
+				break;
+			}
+		}
+	}
+	return $items;
+}
+
+/**
+ * Rebuilds a product's older gallery photos from the Alibaba photos, in place:
+ * same attachments and order, new branded files (white background), old files removed.
+ */
+function prego_gallery_redo( $aid, $urls ) {
+	$pid     = prego_find_by_alibaba_id( $aid );
+	$product = $pid ? wc_get_product( $pid ) : null;
+	if ( ! $product ) { return 'missing'; }
+	$urls = array_slice( prego_gallery_clean_urls( $urls ), 1, 12 );
+	$done = 0;
+	foreach ( array_values( $product->get_gallery_image_ids() ) as $j => $att ) {
+		if ( get_post_meta( $att, '_prego_src_url', true ) || empty( $urls[ $j ] ) ) { continue; }
+		$old = get_attached_file( $att );
+		if ( ! $old ) { continue; }
+		$tmp = download_url( esc_url_raw( $urls[ $j ] ), 45 );
+		if ( is_wp_error( $tmp ) ) { continue; }
+		$dir  = dirname( $old );
+		$base = preg_replace( '/(-v\d+)?\.[a-z0-9]+$/i', '', basename( $old ) );
+		$dest = trailingslashit( $dir ) . wp_unique_filename( $dir, $base . '-v2.' . pathinfo( $old, PATHINFO_EXTENSION ) );
+		$r    = prego_bi_make( $tmp, $dest );
+		@unlink( $tmp ); // phpcs:ignore
+		if ( is_wp_error( $r ) ) { continue; }
+		wp_delete_attachment_files( $att, wp_get_attachment_metadata( $att ), get_post_meta( $att, '_wp_attachment_backup_sizes', true ), $old );
+		update_attached_file( $att, $dest );
+		wp_update_attachment_metadata( $att, wp_generate_attachment_metadata( $att, $dest ) );
+		update_post_meta( $att, '_prego_src_url', esc_url_raw( $urls[ $j ] ) );
+		$done++;
+	}
+	return $done;
+}

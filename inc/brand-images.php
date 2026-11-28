@@ -18,6 +18,99 @@ function prego_bi_load( $file ) {
 	return null;
 }
 
+/**
+ * Turn a plain light photo background (grey studio sweep, off-white) white so the
+ * photo blends into the white branded canvas. Works on GD only.
+ *
+ * Returns true when the background was whitened, false when the photo was left
+ * alone (already white, dark or busy background, or the product fills the edges).
+ */
+function prego_bi_whiten_bg( $img ) {
+	$w = imagesx( $img );
+	$h = imagesy( $img );
+	if ( $w < 8 || $h < 8 ) { return false; }
+
+	// 1. Small copy to find the background and build a mask quickly.
+	$k  = min( 1, 220 / max( $w, $h ) );
+	$sw = max( 8, (int) round( $w * $k ) );
+	$sh = max( 8, (int) round( $h * $k ) );
+	$s  = imagecreatetruecolor( $sw, $sh );
+	imagecopyresampled( $s, $img, 0, 0, 0, 0, $sw, $sh, $w, $h );
+	$px = array();
+	for ( $y = 0; $y < $sh; $y++ ) {
+		for ( $x = 0; $x < $sw; $x++ ) { $px[] = imagecolorat( $s, $x, $y ) & 0xFFFFFF; }
+	}
+	imagedestroy( $s );
+
+	// 2. Background colour = per-channel median of the border pixels.
+	$edge = array();
+	for ( $x = 0; $x < $sw; $x++ ) { $edge[] = $x; $edge[] = ( $sh - 1 ) * $sw + $x; }
+	for ( $y = 1; $y < $sh - 1; $y++ ) { $edge[] = $y * $sw; $edge[] = $y * $sw + $sw - 1; }
+	$r = $g = $b = array();
+	foreach ( $edge as $i ) { $c = $px[ $i ]; $r[] = ( $c >> 16 ) & 255; $g[] = ( $c >> 8 ) & 255; $b[] = $c & 255; }
+	sort( $r ); sort( $g ); sort( $b );
+	$m  = (int) ( count( $r ) / 2 );
+	$br = $r[ $m ]; $bgc = $g[ $m ]; $bb = $b[ $m ];
+	if ( min( $br, $bgc, $bb ) >= 250 ) { return false; }                                   // already white
+	if ( ( $br + $bgc + $bb ) / 3 < 165 || max( $br, $bgc, $bb ) - min( $br, $bgc, $bb ) > 45 ) { return false; } // not light and neutral
+
+	$tol  = 48;
+	$dist = function ( $c ) use ( $br, $bgc, $bb ) {
+		$dr = ( ( $c >> 16 ) & 255 ) - $br; $dg = ( ( $c >> 8 ) & 255 ) - $bgc; $db = ( $c & 255 ) - $bb;
+		return sqrt( $dr * $dr + $dg * $dg + $db * $db );
+	};
+	$near = 0;
+	foreach ( $edge as $i ) { if ( $dist( $px[ $i ] ) <= $tol ) { $near++; } }
+	if ( $near < 0.6 * count( $edge ) ) { return false; }                                     // busy edge or product fills the frame
+
+	// 3. Flood fill from the border through pixels close to the background colour,
+	//    stepping only between similar neighbours so light parts of the product stay.
+	$mask = array_fill( 0, $sw * $sh, 0 );
+	$q    = array();
+	foreach ( $edge as $i ) { if ( ! $mask[ $i ] && $dist( $px[ $i ] ) <= $tol ) { $mask[ $i ] = 1; $q[] = $i; } }
+	$step = function ( $a, $c ) {
+		$dr = ( ( $a >> 16 ) & 255 ) - ( ( $c >> 16 ) & 255 ); $dg = ( ( $a >> 8 ) & 255 ) - ( ( $c >> 8 ) & 255 ); $db = ( $a & 255 ) - ( $c & 255 );
+		return $dr * $dr + $dg * $dg + $db * $db;
+	};
+	for ( $qi = 0; $qi < count( $q ); $qi++ ) {
+		$i = $q[ $qi ]; $x = $i % $sw; $y = (int) ( $i / $sw );
+		foreach ( array( $x > 0 ? $i - 1 : -1, $x < $sw - 1 ? $i + 1 : -1, $y > 0 ? $i - $sw : -1, $y < $sh - 1 ? $i + $sw : -1 ) as $n ) {
+			if ( $n < 0 || $mask[ $n ] ) { continue; }
+			if ( $dist( $px[ $n ] ) <= $tol && $step( $px[ $i ], $px[ $n ] ) <= 400 ) { $mask[ $n ] = 1; $q[] = $n; }
+		}
+	}
+
+	// 4. Grow the mask by one cell so the product's outline is reached at full size.
+	$zone = $mask;
+	for ( $i = 0, $n = $sw * $sh; $i < $n; $i++ ) {
+		if ( ! $mask[ $i ] ) { continue; }
+		$x = $i % $sw; $y = (int) ( $i / $sw );
+		if ( $x > 0 ) { $zone[ $i - 1 ] = 1; } if ( $x < $sw - 1 ) { $zone[ $i + 1 ] = 1; }
+		if ( $y > 0 ) { $zone[ $i - $sw ] = 1; } if ( $y < $sh - 1 ) { $zone[ $i + $sw ] = 1; }
+	}
+
+	// 5. Full size: background pixels become white, the outline fades towards white.
+	imagealphablending( $img, false );
+	$fx = $sw / $w; $fy = $sh / $h;
+	for ( $y = 0; $y < $h; $y++ ) {
+		$row = min( $sh - 1, (int) ( $y * $fy ) ) * $sw;
+		for ( $x = 0; $x < $w; $x++ ) {
+			if ( ! $zone[ $row + min( $sw - 1, (int) ( $x * $fx ) ) ] ) { continue; }
+			$c = imagecolorat( $img, $x, $y ) & 0xFFFFFF;
+			$d = $dist( $c );
+			if ( $d <= $tol ) {
+				imagesetpixel( $img, $x, $y, 0xFFFFFF );
+			} elseif ( $d < 2 * $tol ) {
+				$t  = ( 2 * $tol - $d ) / $tol;
+				$cr = ( $c >> 16 ) & 255; $cg = ( $c >> 8 ) & 255; $cb = $c & 255;
+				imagesetpixel( $img, $x, $y, ( (int) ( $cr + ( 255 - $cr ) * $t ) << 16 ) | ( (int) ( $cg + ( 255 - $cg ) * $t ) << 8 ) | (int) ( $cb + ( 255 - $cb ) * $t ) );
+			}
+		}
+	}
+	imagealphablending( $img, true );
+	return true;
+}
+
 function prego_bi_make( $src_file, $dest_file ) {
 	$S   = 1000;
 	$wm  = get_attached_file( (int) get_option( 'prego_bi_watermark' ) );
@@ -30,7 +123,13 @@ function prego_bi_make( $src_file, $dest_file ) {
 	$c = imagecreatetruecolor( $S, $S );
 	imagefill( $c, 0, 0, imagecolorallocate( $c, 255, 255, 255 ) );
 	imagealphablending( $c, true );
-	imagecopyresampled( $c, $img, (int) ( ( $S - $nw ) / 2 ), (int) ( ( $S - $nh ) / 2 ), 0, 0, $nw, $nh, $w, $h );
+	// Scale the photo into the box first, then turn a plain light background white.
+	$p = imagecreatetruecolor( $nw, $nh );
+	imagefill( $p, 0, 0, 0xFFFFFF );
+	imagecopyresampled( $p, $img, 0, 0, 0, 0, $nw, $nh, $w, $h );
+	prego_bi_whiten_bg( $p );
+	imagecopy( $c, $p, (int) ( ( $S - $nw ) / 2 ), (int) ( ( $S - $nh ) / 2 ), 0, 0, $nw, $nh );
+	imagedestroy( $p );
 	imagedestroy( $img );
 	// Watermark: multiply → visible on white background, invisible on the garment.
 	$wmi = imagecreatefrompng( $wm );
