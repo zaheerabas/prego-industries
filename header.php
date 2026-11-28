@@ -68,7 +68,7 @@
 				<ul class="pg-drawer__contact">
 					<li><a href="mailto:<?php echo antispambot( esc_attr( prego_opt( 'email' ) ) ); ?>"><?php echo prego_icon( 'mail' ); ?> <?php echo antispambot( esc_html( prego_opt( 'email' ) ) ); ?></a></li>
 					<li><a href="tel:+<?php echo esc_attr( preg_replace( '/\D/', '', prego_opt( 'whatsapp' ) ) ); ?>"><?php echo prego_icon( 'phone' ); ?> <?php echo esc_html( prego_opt( 'phone' ) ); ?></a></li>
-					<?php if ( prego_opt( 'alibaba' ) ) : ?><li><a href="<?php echo esc_url( prego_opt( 'alibaba' ) ); ?>" target="_blank" rel="noopener"><?php echo prego_icon( 'box' ); ?> <?php esc_html_e( 'Alibaba Store', 'prego' ); ?></a></li><?php endif; ?>
+					<?php if ( prego_opt( 'alibaba' ) ) : $pg_ali = prego_alibaba_logo(); ?><li><a class="pg-drawer__ali" href="<?php echo esc_url( prego_opt( 'alibaba' ) ); ?>" target="_blank" rel="noopener"><?php if ( $pg_ali ) : echo $pg_ali; ?> <span><?php esc_html_e( 'store', 'prego' ); ?></span><?php else : echo prego_icon( 'box' ); ?> <?php esc_html_e( 'Alibaba Store', 'prego' ); endif; ?></a></li><?php endif; // phpcs:ignore WordPress.Security.EscapeOutput ?>
 				</ul>
 			</div>
 		</div>

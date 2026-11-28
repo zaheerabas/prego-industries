@@ -14,7 +14,8 @@
 						<li><a href="<?php echo esc_url( prego_wa_link() ); ?>" target="_blank" rel="noopener" aria-label="WhatsApp"><?php echo prego_icon( 'wa' ); ?></a></li>
 						<li><a href="mailto:<?php echo antispambot( esc_attr( prego_opt( 'email' ) ) ); ?>" aria-label="Email"><?php echo prego_icon( 'mail' ); ?></a></li>
 						<?php foreach ( array( 'alibaba' => 'Alibaba', 'facebook' => 'Facebook', 'instagram' => 'Instagram', 'linkedin' => 'LinkedIn' ) as $k => $label ) : if ( prego_opt( $k ) ) : ?>
-							<li><a class="pg-social__txt" href="<?php echo esc_url( prego_opt( $k ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $label ); ?></a></li>
+							<?php $pg_ali = 'alibaba' === $k ? prego_alibaba_logo() : ''; ?>
+							<li><a class="pg-social__txt<?php echo $pg_ali ? ' pg-social__ali' : ''; ?>" href="<?php echo esc_url( prego_opt( $k ) ); ?>" target="_blank" rel="noopener"<?php echo $pg_ali ? ' aria-label="' . esc_attr__( 'Our store on Alibaba.com', 'prego' ) . '"' : ''; ?>><?php echo $pg_ali ? $pg_ali : esc_html( $label ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a></li>
 						<?php endif; endforeach; ?>
 					</ul>
 				</div>
