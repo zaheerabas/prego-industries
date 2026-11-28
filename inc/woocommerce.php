@@ -37,24 +37,40 @@ function prego_product_moq( $product = null ) {
 	return $product ? (string) $product->get_meta( '_prego_moq' ) : '';
 }
 
-/* Loop card media: main photo, second photo on hover, photo count. */
+/* Loop card media: photo with a count badge; the other photos are listed in data-pg-imgs and loaded when the visitor browses them (arrows or swipe, assets/js/main.js). */
 remove_action( 'woocommerce_before_shop_loop_item_title', 'woocommerce_template_loop_product_thumbnail', 10 );
 add_action( 'woocommerce_before_shop_loop_item_title', function () {
 	global $product;
-	$gallery = $product->get_gallery_image_ids();
-	$count   = ( $product->get_image_id() ? 1 : 0 ) + count( $gallery );
-	echo '<span class="pg-card__media">';
-	echo woocommerce_get_product_thumbnail(); // phpcs:ignore WordPress.Security.EscapeOutput -- core image markup.
-	if ( $gallery ) {
-		echo wp_get_attachment_image( $gallery[0], 'woocommerce_thumbnail', false, array( 'class' => 'pg-card__alt', 'alt' => '', 'loading' => 'lazy', 'aria-hidden' => 'true' ) );
+	$ids = array_values( array_filter( array_merge( array( (int) $product->get_image_id() ), $product->get_gallery_image_ids() ) ) );
+	$urls = array();
+	foreach ( $ids as $id ) {
+		$src = wp_get_attachment_image_url( $id, 'woocommerce_thumbnail' );
+		if ( $src ) { $urls[] = $src; }
 	}
+	$count = count( $urls );
+	printf( '<span class="pg-card__media"%s>', $count > 1 ? ' data-pg-imgs="' . esc_attr( wp_json_encode( $urls ) ) . '"' : '' );
+	echo woocommerce_get_product_thumbnail(); // phpcs:ignore WordPress.Security.EscapeOutput -- core image markup.
 	if ( $count > 1 ) {
 		/* translators: %d: number of product photos. */
 		$label = sprintf( _n( '%d photo', '%d photos', $count, 'prego' ), $count );
-		printf( '<span class="pg-card__count" title="%1$s"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M9 4 7.5 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.5L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg><span class="screen-reader-text">%1$s</span><span aria-hidden="true">%2$d</span></span>', esc_attr( $label ), (int) $count );
+		printf( '<span class="pg-card__count" title="%1$s"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M9 4 7.5 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.5L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg><span class="screen-reader-text">%1$s</span><span class="pg-card__pos" aria-hidden="true">1/%2$d</span></span>', esc_attr( $label ), (int) $count );
 	}
 	echo '</span>';
 }, 10 );
+
+/* Photo arrows: outside the product link so they never open the product. */
+add_action( 'woocommerce_after_shop_loop_item', function () {
+	global $product;
+	if ( ! $product->get_gallery_image_ids() ) { return; }
+	$chev = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="%s" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+	printf(
+		'<div class="pg-card__nav"><button type="button" class="pg-card__arrow" data-pg-step="-1" aria-label="%1$s">%3$s</button><button type="button" class="pg-card__arrow" data-pg-step="1" aria-label="%2$s">%4$s</button></div>',
+		esc_attr__( 'Previous photo', 'prego' ),
+		esc_attr__( 'Next photo', 'prego' ),
+		sprintf( $chev, 'm15 18-6-6 6-6' ), // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG.
+		sprintf( $chev, 'm9 18 6-6-6-6' ) // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG.
+	);
+}, 6 );
 
 /* Loop card: title, "Category • Subcategory", SKU / MOQ, Chat + Get Inquiry. */
 add_action( 'woocommerce_after_shop_loop_item_title', function () {
