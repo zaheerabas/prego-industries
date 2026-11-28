@@ -4,7 +4,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'PREGO_VER', '3.8.0' );
+define( 'PREGO_VER', wp_get_theme( get_template() )->get( 'Version' ) ); // single source: style.css
 define( 'PREGO_DIR', get_template_directory() );
 define( 'PREGO_URI', get_template_directory_uri() );
 
@@ -21,6 +21,7 @@ require PREGO_DIR . '/inc/brand-images.php';
 require PREGO_DIR . '/inc/seo.php';
 require PREGO_DIR . '/inc/elementor.php';
 require PREGO_DIR . '/inc/onboarding.php';
+require PREGO_DIR . '/inc/updater.php';
 
 if ( class_exists( 'WooCommerce' ) ) {
 	require PREGO_DIR . '/inc/woocommerce.php';
