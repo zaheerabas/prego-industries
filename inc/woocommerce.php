@@ -72,18 +72,10 @@ add_action( 'woocommerce_after_shop_loop_item', function () {
 	);
 }, 6 );
 
-/* Loop card: title, "Category • Subcategory", SKU / MOQ, Chat + Get Inquiry. */
+/* Loop card: photo, title, minimum order, Chat + Inquiry. */
 add_action( 'woocommerce_after_shop_loop_item_title', function () {
-	global $product;
-	$terms = get_the_terms( $product->get_id(), 'product_cat' );
-	if ( $terms && ! is_wp_error( $terms ) ) {
-		$t = $terms[0];
-		$p = $t->parent ? get_term( $t->parent, 'product_cat' ) : null;
-		echo '<span class="pg-card__path">' . esc_html( ( $p && ! is_wp_error( $p ) ? html_entity_decode( $p->name ) . ' • ' : '' ) . html_entity_decode( $t->name ) ) . '</span>';
-	}
 	$moq = prego_product_moq();
 	echo '<span class="pg-card__moq">' . esc_html__( 'Min. order', 'prego' ) . ': <strong>' . esc_html( $moq ? $moq : __( 'on request', 'prego' ) ) . '</strong></span>';
-	echo '<span class="pg-card__price">' . esc_html__( 'Price on request', 'prego' ) . '</span>';
 }, 15 );
 add_action( 'woocommerce_after_shop_loop_item', function () {
 	global $product;
