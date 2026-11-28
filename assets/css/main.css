@@ -1412,7 +1412,9 @@ li.product:hover .pg-card__arrow,li.product:focus-within .pg-card__arrow{transfo
 
 /* ============ "View on Alibaba" button (product cards and product page) ============ */
 .pg-btn--ali{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#fff5ee;border:1px solid #ffd2b3;color:#b3400b;font-weight:600;text-decoration:none}
-.pg-btn--ali:hover{background:#c2410c;border-color:#c2410c;color:#fff}
+.pg-btn--ali:hover{background:#fff;border-color:#c2410c;color:#9a3412;box-shadow:0 6px 14px -10px rgba(194,65,12,.7)}
+.pg-btn--ali .pg-ali-logo{display:block;width:auto;height:15px;max-width:110px;object-fit:contain}
+.pg-pdp-card .pg-btn--ali .pg-ali-logo{height:19px;max-width:130px}
 .pg-btn--ali:focus-visible{outline:2px solid #c2410c;outline-offset:2px}
 .pg-btn--ali .pg-ali-ext{flex:none;transition:transform 180ms ease}
 .pg-btn--ali:hover .pg-ali-ext{transform:translate(2px,-2px)}
