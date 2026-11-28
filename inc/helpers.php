@@ -162,9 +162,17 @@ function prego_util_nav() {
 		$out .= '<li><a href="' . esc_url( $url ) . '"' . ( $here ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a></li>';
 	}
 	if ( prego_opt( 'alibaba' ) ) {
-		$out .= '<li><a class="pg-alibaba" href="' . esc_url( prego_opt( 'alibaba' ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Alibaba store', 'prego' ) . '</a></li>';
+		$logo  = prego_alibaba_logo();
+		$label = $logo ? $logo . '<span>' . esc_html__( 'store', 'prego' ) . '</span>' : esc_html__( 'Alibaba store', 'prego' );
+		$out  .= '<li><a class="pg-alibaba" href="' . esc_url( prego_opt( 'alibaba' ) ) . '" target="_blank" rel="noopener" aria-label="' . esc_attr__( 'Our store on Alibaba.com (opens in a new tab)', 'prego' ) . '">' . $label . '</a></li>';
 	}
 	return $out . '</ul>';
+}
+
+/** The Alibaba.com logo uploaded in the Customizer as an <img>, or '' when none is set. */
+function prego_alibaba_logo( $class = 'pg-ali-logo' ) {
+	$id = (int) get_theme_mod( 'prego_alibaba_logo' );
+	return $id ? wp_get_attachment_image( $id, 'medium', false, array( 'class' => $class, 'alt' => 'Alibaba.com', 'loading' => 'lazy', 'decoding' => 'async' ) ) : '';
 }
 
 /** Clean Alibaba-style product titles. */

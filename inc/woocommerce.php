@@ -77,8 +77,7 @@ function prego_alibaba_button( $product, $extra_class = '' ) {
 	$url = $product ? (string) $product->get_meta( '_alibaba_url' ) : '';
 	if ( ! $url ) { return ''; }
 	$icon = '<svg class="pg-ali-ext" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-	$logo_id = (int) get_theme_mod( 'prego_alibaba_logo' );
-	$logo    = $logo_id ? wp_get_attachment_image( $logo_id, 'medium', false, array( 'class' => 'pg-ali-logo', 'alt' => 'Alibaba.com', 'loading' => 'lazy', 'decoding' => 'async' ) ) : '';
+	$logo    = prego_alibaba_logo();
 	$text    = $logo ? '<span>' . esc_html__( 'View on', 'prego' ) . '</span>' . $logo : esc_html__( 'View on Alibaba', 'prego' );
 	/* translators: %s: product name. */
 	$label = sprintf( __( 'View %s on Alibaba.com (opens in a new tab)', 'prego' ), $product->get_name() );
