@@ -2,8 +2,10 @@
 
 ## 3.9.1
 - Product cards: browse every photo with previous/next arrows (desktop, on hover) or a sideways swipe (phones), without leaving the grid; photos load only when browsed.
-- Simpler cards: photo, title, minimum order and the Chat / Inquiry buttons only (category path and "Price on request" removed); minimum order shown as one plain line.
-- Photo badge shows the position (for example 2/6); titles aligned to two lines; softer hover shadow; keyboard focus outline on card buttons.
+- Simpler cards: photo, title and the Chat / Inquiry buttons only (category path, "Price on request" and minimum order removed).
+- "On Alibaba" badge on products that are also listed on Alibaba.com; it opens the listing in a new tab.
+- Motion: cards rise into view on scroll, lift with a deeper shadow and slow photo zoom on hover; buttons, arrows and titles animate. Turned off for visitors who prefer reduced motion.
+- Photo badge shows the position (for example 2/6); titles aligned to two lines; keyboard focus outline on card buttons.
 - List view keeps the photo column with the new card media.
 
 ## 3.9.0
