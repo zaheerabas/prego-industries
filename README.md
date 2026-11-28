@@ -16,6 +16,26 @@ Custom WordPress + WooCommerce theme for **[pregoindustries.com](https://pregoin
 
 WordPress · WooCommerce · Elementor · Yoast SEO · PHP · vanilla JS/CSS
 
+## Theme structure
+
+```
+style.css, functions.php     theme header + bootstrap (PREGO_VER)
+header.php, footer.php       site chrome
+front-page.php, page.php,    templates
+single.php, index.php, 404.php
+woocommerce.php              shop / category wrapper (category chips, sidebar)
+templates/                   canvas and full-width page templates
+inc/woocommerce.php          RFQ catalog, shop toolbar, layouts, product page
+inc/importer.php             Tools → Prego Setup: setup, Alibaba import, photo galleries
+inc/brand-images.php         branded product image template
+inc/seo*.php                 Yoast integration and SEO content
+inc/*.php                    setup, helpers, customizer, search, quote, redirects
+assets/css/main.css          all styles
+assets/js/main.js            front-end scripts
+```
+
+See [CHANGELOG.md](CHANGELOG.md) for recent changes.
+
 ## Install
 
 1. Download the theme zip (or zip this repo's theme folder).

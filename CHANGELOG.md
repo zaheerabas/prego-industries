@@ -1,0 +1,19 @@
+# Changelog
+
+## 3.8.0
+- Product photo galleries: every Alibaba photo per product is added to the WooCommerce gallery in the branded template (Tools → Prego Setup → 4). Resumable; finished products are skipped.
+- Product page thumbnails shown as a clean grid with an active outline.
+
+## 3.7.0
+- Shop layout switch by columns: desktop 2 or 3 per row, mobile 1 or 2 per row, plus list view. The choice is remembered per visitor.
+- Sidebar categories open as a click dropdown (one at a time) with an "All …" link; the current line opens automatically.
+
+## 3.6.0
+- Shop toolbar: layout switch and 24 / 48 / 96 products per page.
+- List view shows a short description for each product.
+
+## 3.5.0
+- Shop page: top-level category chips with counts, largest first.
+- Result count and sorting share one toolbar; price and rating sorts removed in quote mode ("Featured", "Most popular", "Newest first").
+- Denser product grid, flatter cards, static sidebar.
+- Fixed the sidebar "Need a custom style?" card (text was invisible).
