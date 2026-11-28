@@ -1,7 +1,8 @@
 # Changelog
 
 ## 3.9.1
-- Product cards: second photo on hover, photo-count badge, titles aligned to two lines, softer hover shadow, keyboard focus outline on card buttons.
+- Product cards: browse every photo with previous/next arrows (desktop, on hover) or a sideways swipe (phones), without leaving the grid; photos load only when browsed.
+- Photo badge shows the position (for example 2/6); titles aligned to two lines; softer hover shadow; keyboard focus outline on card buttons.
 - List view keeps the photo column with the new card media.
 
 ## 3.9.0
