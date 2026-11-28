@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.9.2
+- Product page, Alibaba style: vertical thumbnail strip beside the main photo; three columns (photos | details | sticky action card) kept on medium screens; price and minimum order stacked where space is tight; compact action card with Send inquiry, Chat now and View on Alibaba side by side when the layout stacks.
+
 ## 3.9.1
 - Product cards: browse every photo with previous/next arrows (desktop, on hover) or a sideways swipe (phones), without leaving the grid; photos load only when browsed.
 - Simpler cards: photo, title and the Chat / Inquiry buttons only (category path, "Price on request" and minimum order removed).
