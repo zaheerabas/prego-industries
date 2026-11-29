@@ -1449,3 +1449,14 @@ li.product:hover .pg-card__arrow,li.product:focus-within .pg-card__arrow{transfo
 .pg-pdp-card__list{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
+
+/* ============ Alibaba.com logo in the header, mobile menu and footer ============ */
+.pg-mainnav .pg-alibaba{gap:6px}
+.pg-mainnav .pg-alibaba .pg-ali-logo{display:block;width:auto;height:16px;max-width:96px}
+.pg-mainnav .pg-alibaba span{font-weight:600}
+.pg-drawer__ali{display:inline-flex;align-items:center;gap:6px}
+.pg-drawer__ali .pg-ali-logo{display:block;width:auto;height:16px;max-width:96px}
+.pg-social .pg-social__ali{padding:0 12px;background:#fff!important;border:1px solid #ffd2b3}
+.pg-social .pg-social__ali:hover{background:#fff!important;border-color:#c2410c}
+.pg-social__ali .pg-ali-logo{display:block;width:auto;height:15px;max-width:90px}
+
