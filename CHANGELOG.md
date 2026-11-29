@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.9.3
+- Alibaba.com logo everywhere the site links to Alibaba: the header "Alibaba store" button, the mobile menu, the footer and the "View on Alibaba" buttons. Upload the official logo once under Appearance → Customize → Prego: Company & Contact; until then the links keep their text labels.
+
 ## 3.9.2
 - Product page, Alibaba style: vertical thumbnail strip beside the main photo; three columns (photos | details | sticky action card) kept on medium screens; price and minimum order stacked where space is tight; compact action card with Send inquiry, Chat now and View on Alibaba side by side when the layout stacks.
 
